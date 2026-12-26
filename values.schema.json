@@ -87,6 +87,14 @@
         "description": { "type": "string" }
       }
     },
+    "stills": {
+      "type": "object",
+      "required": ["enabled", "intervalSeconds"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "intervalSeconds": { "type": "integer", "minimum": 2, "maximum": 50 }
+      }
+    },
     "airlog": {
       "type": "object",
       "required": ["enabled", "segmentSeconds", "retentionDays", "uid", "video", "audio", "storage"],

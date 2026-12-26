@@ -62,6 +62,15 @@ ssh -tA frikanalen.tv ssh dev-kube-1 \
   kubectl rollout restart deployment/stream-live-stream-packager
 ```
 
+## Still picture
+
+`/stream/poster.jpg` is a recent 1280x720 frame of what is on air, for the
+website's player to show before playback. A `stills` container in the origin
+pod decodes the first frame of the newest `high` segment every
+`stills.intervalSeconds` (10). It has no probes and never exits on a failed
+still, so it can't take the stream down with it. If the stream stops, the
+picture is removed after a minute and the address answers 404.
+
 ## Air log
 
 `airlog.enabled` adds a recorder that keeps a week of what the stream
