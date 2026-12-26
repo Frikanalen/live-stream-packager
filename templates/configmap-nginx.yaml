@@ -11,6 +11,7 @@ data:
         default                         "public, max-age=31536000, immutable";
         ~*\.m3u8$                       "no-cache, no-store, must-revalidate";
         ~*-init\.mp4$                   "no-cache, no-store, must-revalidate";
+        ~*/poster\.jpg$                 "public, max-age=5";
     }
 
     server {

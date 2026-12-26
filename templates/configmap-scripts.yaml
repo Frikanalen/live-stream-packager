@@ -7,6 +7,8 @@ metadata:
 data:
   run-ffmpeg.sh: |
 {{ .Files.Get "scripts/run-ffmpeg.sh" | indent 4 }}
+  run-stills.sh: |
+{{ .Files.Get "scripts/run-stills.sh" | indent 4 }}
   playlist-healthcheck.sh: |
 {{ .Files.Get "scripts/playlist-healthcheck.sh" | indent 4 }}
   cubemap-input-healthcheck.sh: |

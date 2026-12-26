@@ -7,6 +7,7 @@ output_dir=${OUTPUT_DIR:-/stream}
 # previous FFmpeg process satisfy startup or readiness checks.
 rm -f \
   "$output_dir/index.m3u8" \
+  "$output_dir/poster.jpg" \
   "$output_dir/audio.m3u8" \
   "$output_dir/low.m3u8" \
   "$output_dir/high.m3u8" \

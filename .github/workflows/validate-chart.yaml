@@ -69,6 +69,7 @@ jobs:
           grep -q 'src=udp://@239.1.1.60:5004' "$RUNNER_TEMP/multicast.yaml"
           grep -q 'name: PLAYLIST_MAX_SKEW_SECONDS' "$rendered"
           grep -q 'name: PLAYLIST_MAX_LAG_SECONDS' "$rendered"
+          grep -q 'run-stills.sh"\]' "$rendered"
           ! grep -q 'priorityClassName' "$rendered"
           helm template stream . --namespace default \
             --set priorityClass.name=stream-critical \

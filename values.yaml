@@ -100,6 +100,13 @@ hls:
   listSize: 150
   deleteThreshold: 10
 
+# A still of what is on air at <pathPrefix>poster.jpg, renewed every
+# intervalSeconds, which the website shows in the player before playback. It
+# is removed when the stream has stood still for a minute.
+stills:
+  enabled: true
+  intervalSeconds: 10
+
 # This chart uses pod-local HLS storage. More than one replica would allow a
 # client to fetch a manifest and its segment from different origins.
 replicaCount: 1
@@ -121,6 +128,14 @@ resources:
       cpu: "8"
       memory: 2Gi
       ephemeral-storage: 2Gi
+  # One decoded frame every stills.intervalSeconds: about 0.06 CPU seconds.
+  stills:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
   nginx:
     requests:
       cpu: 25m

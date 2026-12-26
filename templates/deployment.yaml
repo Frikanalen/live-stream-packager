@@ -120,6 +120,29 @@ spec:
           resources:
             {{- toYaml .Values.resources.ffmpeg | nindent 12 }}
 
+        {{- if .Values.stills.enabled }}
+
+        # No probes on purpose: a missing still must never restart or withdraw
+        # the stream it is a picture of.
+        - name: stills
+          image: {{ include "live-stream-packager.image" .Values.image.ffmpeg | quote }}
+          imagePullPolicy: {{ .Values.image.ffmpeg.pullPolicy }}
+          command: ["/scripts/run-stills.sh"]
+          env:
+            - name: OUTPUT_DIR
+              value: /stream
+            - name: STILL_INTERVAL_SECONDS
+              value: {{ .Values.stills.intervalSeconds | quote }}
+          volumeMounts:
+            - name: shared-data
+              mountPath: /stream
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+          resources:
+            {{- toYaml .Values.resources.stills | nindent 12 }}
+        {{- end }}
+
         - name: nginx-web
           image: {{ include "live-stream-packager.image" .Values.image.nginx | quote }}
           imagePullPolicy: {{ .Values.image.nginx.pullPolicy }}

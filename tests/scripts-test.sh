@@ -152,6 +152,43 @@ sh "$repo_dir/scripts/run-ffmpeg.sh" -hls_start_number_source epoch
 grep -q '^-hls_start_number_source$' "$FFMPEG_ARGS_FILE"
 grep -q '^epoch$' "$FFMPEG_ARGS_FILE"
 
+# Stills: a new picture from the newest segment, none once the stream is old,
+# and a failing decoder neither replaces a good picture nor ends the loop.
+stills_dir="$test_dir/stills"
+mkdir -p "$stills_dir/bin" "$stills_dir/output"
+cat > "$stills_dir/bin/ffmpeg" <<'EOF'
+#!/bin/sh
+[ -z "${STILLS_FFMPEG_FAILS:-}" ] || exit 1
+for last; do :; done
+cat > "$last"
+EOF
+chmod 0755 "$stills_dir/bin/ffmpeg"
+printf '#EXTM3U\n#EXT-X-MAP:URI="high-init.mp4"\n#EXTINF:2.0,\nhigh-1.m4s\n#EXTINF:2.0,\nhigh-2.m4s\n' \
+  > "$stills_dir/output/high.m3u8"
+printf 'init ' > "$stills_dir/output/high-init.mp4"
+printf 'old' > "$stills_dir/output/high-1.m4s"
+printf 'new' > "$stills_dir/output/high-2.m4s"
+run_stills() {
+  OUTPUT_DIR="$stills_dir/output" PATH="$stills_dir/bin:$PATH" sh "$repo_dir/scripts/run-stills.sh" once
+}
+run_stills
+[ "$(cat "$stills_dir/output/poster.jpg")" = 'init new' ] || { echo 'still is not of the newest segment' >&2; exit 1; }
+STILLS_FFMPEG_FAILS=1 run_stills
+[ -s "$stills_dir/output/poster.jpg" ] || { echo 'a failed still removed a fresh picture' >&2; exit 1; }
+touch -d '@'"$(( $(date +%s) - 300 ))" "$stills_dir/output/high.m3u8" "$stills_dir/output/poster.jpg"
+run_stills
+[ ! -e "$stills_dir/output/poster.jpg" ] || { echo 'a stopped stream kept its old picture' >&2; exit 1; }
+
+# Told to stop, it stops at once: the next origin waits for this pod to end.
+OUTPUT_DIR="$stills_dir/output" PATH="$stills_dir/bin:$PATH" STILL_INTERVAL_SECONDS=20 \
+  sh "$repo_dir/scripts/run-stills.sh" &
+stills_pid=$!
+sleep 1
+asked=$(date +%s)
+kill -TERM "$stills_pid"
+wait "$stills_pid"
+[ $(($(date +%s) - asked)) -le 2 ] || { echo 'stills took too long to stop' >&2; exit 1; }
+
 echo 'script tests passed'
 
 # Air log janitor: deletes segments past the retention and the folders they
