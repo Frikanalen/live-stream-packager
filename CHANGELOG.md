@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/Frikanalen/live-stream-packager/compare/v0.5.0...v0.6.0) (2026-12-26)
+
+
+### Features
+
+* keep a recent still of the live stream at poster.jpg ([#22](https://github.com/Frikanalen/live-stream-packager/issues/22)) ([569b545](https://github.com/Frikanalen/live-stream-packager/commit/569b545542a22bf0307d194d96ed5ad4372d3737))
+
 ## [0.5.0](https://github.com/Frikanalen/live-stream-packager/compare/v0.4.2...v0.5.0) (2026-11-25)
 
 
